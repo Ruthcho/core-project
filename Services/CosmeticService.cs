@@ -1,6 +1,7 @@
 
 using dotnet.Models;
 using dotnet.Interfaces;
+using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -23,7 +24,8 @@ namespace dotnet.Services
 
         public List<Cosmetic> GetAll()
         {
-            return _cosmetics;
+         // throw new Exception();
+           return _cosmetics;
         }
 
         public Cosmetic? Get(int id)

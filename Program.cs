@@ -22,11 +22,12 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
-
-app.UseMiddleware<Middleware1>();
+app.UseMiddleware<ErrorHandlingMiddleware>();
+//app.UseMiddleware<Middleware1>();
 
 app.MapControllers();
 
