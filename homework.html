@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework — Global Exception-Handling Middleware</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --ink:#e6e6e6; --muted:#9aa4b2; --accent:#ff7a59; --code:#0b0d11; --line:#262b35; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:2rem 1rem 4rem; background:var(--bg); color:var(--ink);
+         font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width: 820px; margin: 0 auto; }
+  h1 { font-size: 1.7rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .6rem; border-bottom:1px solid var(--line); padding-bottom:.3rem; }
+  .sub { color: var(--muted); margin: 0 0 1.5rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem 1.25rem; margin:1rem 0; }
+  code { background:var(--code); padding:.12rem .4rem; border-radius:6px; font-family:Consolas,Menlo,monospace; font-size:.92em; }
+  ol, ul { padding-left:1.3rem; }
+  li { margin:.35rem 0; }
+  .tag { display:inline-block; background:var(--accent); color:#1a1a1a; font-weight:600;
+         font-size:.75rem; padding:.15rem .55rem; border-radius:999px; vertical-align:middle; margin-left:.5rem; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+  <h1>Homework: Global Exception-Handling Middleware <span class="tag">Lesson 6 — Middlewares</span></h1>
+  <p class="sub">Add one middleware that protects your whole API from a single place.</p>
+
+  <h2>Goal</h2>
+  <p>
+    Learn the middleware pipeline by doing the one thing middleware is best at: handling a concern that
+    cuts across <em>every</em> controller. When any action throws an unhandled exception, your middleware
+    should catch it, log it, and return a clean JSON <code>500</code> &mdash; instead of leaking a stack trace.
+  </p>
+  <p class="muted">
+    Why write it yourself instead of installing a package? Because the <em>shape of your error response</em>
+    is your app's decision, and because the point of the exercise is the pipeline mechanics:
+    run code <strong>before</strong> <code>next</code>, run code <strong>after</strong> it, and decide what
+    the response looks like.
+  </p>
+
+  <h2>Task</h2>
+  <ol>
+    <li>Create a class <code>ErrorHandlingMiddleware</code> (put it in a <code>Middleware</code> folder).</li>
+    <li>In <code>Invoke</code>, wrap the call to <code>next</code> in a <code>try/catch</code>.</li>
+    <li>On exception: <strong>log</strong> the error, then write a JSON response with HTTP status <code>500</code>
+        and a body like <code>{ "error": "...", "status": 500 }</code>.</li>
+    <li>Add a <code>UseErrorHandling()</code> extension method and register it as the
+        <strong>first</strong> middleware in the pipeline.</li>
+    <li>Prove it works (see <em>How to test</em> below).</li>
+  </ol>
+
+  <h2>Register it</h2>
+  <p>In <code>Program.cs</code>, register it <strong>before</strong> routing / <code>MapControllers</code> so it wraps everything.</p>
+
+  <h2>How to test</h2>
+  <ol>
+    <li>Add a temporary action to one of your controllers that always throws an exception.</li>
+    <li>Call that endpoint <strong>without</strong> the middleware registered &mdash;
+        notice the ugly developer exception page / stack trace.</li>
+    <li>Register the middleware and call it again &mdash; you should now get a clean JSON <code>500</code>.</li>
+    <li>Check your console: the exception was <strong>logged</strong> by the middleware.</li>
+    <li>Remove the temporary throwing action when you're done.</li>
+  </ol>
+
+  <h2>Done when</h2>
+  <ul>
+    <li>A throwing action returns a clean JSON <code>500</code> body (no stack trace to the client).</li>
+    <li>The exception shows up in the log/console.</li>
+    <li>The middleware is registered <strong>once</strong>, first in the pipeline, and covers every controller.</li>
+    <li>Normal CRUD requests still work exactly as before.</li>
+  </ul>
+
+  <div class="card">
+    <strong>Stretch (optional):</strong> include the request path in the JSON body, or add a short
+    <code>requestId</code> (a <code>Guid</code>) to both the log line and the response so an error can be traced.
+  </div>
+
+  <p class="muted" style="margin-top:2rem">Tip: if the response has already started sending, you can't change the status code.
+     You won't hit that in this exercise &mdash; just something to remember later.</p>
+
+</main>
+</body>
+</html>

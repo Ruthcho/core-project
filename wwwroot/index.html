@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>ניהול מוצרי קוסמטיקה</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 3h6v4H9z" />
+        <path d="M7 7h10l1 12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" />
+      </svg>
+    </div>
+    <h1>ניהול מוצרי קוסמטיקה</h1>
+  </header>
+
+  <main>
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <!-- טופס הוספה / עריכה -->
+    <section class="card">
+      <h2>
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </span>
+        <span id="formTitle">הוספת מוצר חדש</span>
+      </h2>
+      <form id="productForm" class="row">
+        <input type="hidden" id="editId" />
+        <div class="field">
+          <label for="name">שם מוצר</label>
+          <input id="name" name="name" required maxlength="100" placeholder="הזן שם מוצר" />
+        </div>
+        <div class="field">
+          <label for="price">מחיר</label>
+          <input id="price" name="price" type="number" min="0.01" step="0.01" required placeholder="0.00" />
+        </div>
+        <button type="submit" id="submitBtn">הוסף</button>
+        <button type="button" id="cancelBtn" class="secondary hidden">ביטול</button>
+      </form>
+    </section>
+
+    <!-- חיפוש לפי מזהה -->
+    <section class="card">
+      <h2>
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+        חיפוש מוצר לפי מזהה
+      </h2>
+      <form id="searchForm" class="row">
+        <div class="field">
+          <label for="searchId">מזהה</label>
+          <input id="searchId" type="number" min="1" step="1" required placeholder="לדוגמה: 1" />
+        </div>
+        <button type="submit">חפש</button>
+      </form>
+      <div id="searchResult" class="muted search-result hidden"></div>
+    </section>
+
+    <!-- טבלת מוצרים -->
+    <section class="card">
+      <div class="list-header">
+        <h2>
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+          </span>
+          כל המוצרים <span id="count" class="muted"></span>
+        </h2>
+        <button type="button" class="secondary" id="refreshBtn">רענון</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>מזהה</th>
+              <th>שם מוצר</th>
+              <th>מחיר</th>
+              <th>פעולות</th>
+            </tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty hidden">אין מוצרים להצגה.</div>
+    </section>
+  </main>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>

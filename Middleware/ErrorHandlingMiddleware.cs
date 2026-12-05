@@ -10,7 +10,7 @@ public class ErrorHandlingMiddleware{
             await next(context);
         }
         catch(Exception ex){
-          
+         
             context.Response.StatusCode=StatusCodes.Status500InternalServerError;
             context.Response.ContentType="text/plain; charset=utf-8";
             await context.Response.WriteAsync($"אירעה שגיאה: {ex.Message},סטטוס קוד:500");

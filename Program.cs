@@ -28,6 +28,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.UseMiddleware<ErrorHandlingMiddleware>();
 //app.UseMiddleware<Middleware1>();
+app.UseStaticFiles();
 
 app.MapControllers();
 

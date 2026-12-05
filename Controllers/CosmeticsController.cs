@@ -33,5 +33,45 @@ public class CosmeticsController : ControllerBase
 
         return Ok(cosmetic);
     }
-    
+
+    [HttpPost(Name = "הוספת מוצר קוסמטיקה")]
+    public ActionResult<Cosmetic> Create([FromBody] Cosmetic cosmetic)
+    {
+        if (string.IsNullOrWhiteSpace(cosmetic.Name) || cosmetic.Price <= 0)
+        {
+            return BadRequest(new { message = "יש לספק שם מוצר ומחיר חיובי." });
+        }
+
+        _cosmeticService.Add(cosmetic);
+        return CreatedAtAction(nameof(GetById), new { id = cosmetic.Id }, cosmetic);
+    }
+
+    [HttpPut("מוצר/{id}", Name = "עדכון מוצר קוסמטיקה")]
+    public IActionResult Update(int id, [FromBody] Cosmetic cosmetic)
+    {
+        if (_cosmeticService.Get(id) is null)
+        {
+            return NotFound();
+        }
+
+        if (string.IsNullOrWhiteSpace(cosmetic.Name) || cosmetic.Price <= 0)
+        {
+            return BadRequest(new { message = "יש לספק שם מוצר ומחיר חיובי." });
+        }
+
+        _cosmeticService.Update(id, cosmetic);
+        return NoContent();
+    }
+
+    [HttpDelete("מוצר/{id}", Name = "מחיקת מוצר קוסמטיקה")]
+    public IActionResult Delete(int id)
+    {
+        if (_cosmeticService.Get(id) is null)
+        {
+            return NotFound();
+        }
+
+        _cosmeticService.Delete(id);
+        return NoContent();
+    }
 }

@@ -1,30 +1,41 @@
 
 using dotnet.Models;
 using dotnet.Interfaces;
-using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 namespace dotnet.Services
 {
     public class CosmeticService : ICosmeticService
     {
+         private const string DataRelativePath = "Data/cosmetics.json";
+
          List<Cosmetic> _cosmetics{get;}
-         int newId = 4; // Starting ID for new cosmetics
+         int newId;
+         private readonly string _filePath;
 
-        public CosmeticService()
+        public CosmeticService(IWebHostEnvironment env)
         {
-            _cosmetics = new List<Cosmetic>(){
-                new Cosmetic { Id = 1, Name = "Lipstick", Price = 19.99m },
-                new Cosmetic { Id = 2, Name = "Foundation", Price = 29.99m },
-                new Cosmetic { Id = 3, Name = "Mascara", Price = 14.99m }   
-            };
+            _filePath = Path.Combine(env.ContentRootPath, DataRelativePath);
 
+            if (!File.Exists(_filePath))
+            {
+                throw new FileNotFoundException(
+                    $"קובץ נתוני הקוסמטיקה לא נמצא: {_filePath}", _filePath);
+            }
+
+            var json = File.ReadAllText(_filePath);
+
+            // קריאה לפי שמות המאפיינים שבעברית (JsonPropertyName)
+            _cosmetics = JsonSerializer.Deserialize<List<Cosmetic>>(json)
+                         ?? new List<Cosmetic>();
+
+            newId = _cosmetics.Count == 0 ? 1 : _cosmetics.Max(c => c.Id) + 1;
         }
 
         public List<Cosmetic> GetAll()
         {
-         // throw new Exception();
            return _cosmetics;
         }
 
@@ -37,6 +48,7 @@ namespace dotnet.Services
         {
             cosmetic.Id = newId++;
             _cosmetics.Add(cosmetic);
+            SaveToFile();
         }
 
         public void Delete(int id)
@@ -45,6 +57,7 @@ namespace dotnet.Services
             if (cosmetic != null)
             {
                 _cosmetics.Remove(cosmetic);
+                SaveToFile();
             }
         }
 
@@ -55,10 +68,21 @@ namespace dotnet.Services
             {
                 existingCosmetic.Name = cosmetic.Name;
                 existingCosmetic.Price = cosmetic.Price;
-                // Update other properties as needed
+                SaveToFile();
             }
         }
 
         public int Count => _cosmetics.Count;
+
+        // שומר את הרשימה חזרה לקובץ ה-JSON אחרי כל שינוי
+        private void SaveToFile()
+        {
+            var json = JsonSerializer.Serialize(_cosmetics, new JsonSerializerOptions
+            {
+                WriteIndented = true
+            });
+
+            File.WriteAllText(_filePath, json);
+        }
     }
 }
