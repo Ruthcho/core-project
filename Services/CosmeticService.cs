@@ -50,13 +50,11 @@ namespace dotnet.Services
 
         public void Update(Cosmetic cosmetic)
         {
-            if (cosmetic.UserId != activeUserId)
-                return;
-
             var existing = repository.Get(cosmetic.Id);
             if (existing?.UserId != activeUserId)
                 return;
 
+            cosmetic.UserId = activeUserId;
             repository.Update(cosmetic);
         }
 

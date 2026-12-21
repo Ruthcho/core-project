@@ -63,7 +63,8 @@ public class CosmeticsController : ControllerBase
             return BadRequest(new { message = "יש לספק שם מוצר ומחיר חיובי." });
         }
 
-        _cosmeticService.Update( cosmetic);
+        cosmetic.Id = id;
+        _cosmeticService.Update(cosmetic);
         return NoContent();
     }
 
