@@ -12,7 +12,7 @@ namespace dotnet.Interfaces{
 
         void Delete(int id);
 
-        void Update(int id, Cosmetic cosmetic);
+        void Update( Cosmetic cosmetic);
 
         int Count { get; }
     }

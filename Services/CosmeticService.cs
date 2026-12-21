@@ -1,88 +1,77 @@
-
-using dotnet.Models;
-using dotnet.Interfaces;
 using System.Collections.Generic;
+using dotnet.Interfaces;
+using dotnet.Models;
 using System.Linq;
-using System.Text.Json;
+using dotnet.Services;
 
 namespace dotnet.Services
 {
     public class CosmeticService : ICosmeticService
     {
-         private const string DataRelativePath = "Data/cosmetics.json";
+        private readonly ICosmeticRepository repository;
+        private readonly int activeUserId;
 
-         List<Cosmetic> _cosmetics{get;}
-         int newId;
-         private readonly string _filePath;
-
-        public CosmeticService(IWebHostEnvironment env)
+        public CosmeticService(ICosmeticRepository repository, IActiveUser activeUser)
         {
-            _filePath = Path.Combine(env.ContentRootPath, DataRelativePath);
-
-            if (!File.Exists(_filePath))
-            {
-                throw new FileNotFoundException(
-                    $"קובץ נתוני הקוסמטיקה לא נמצא: {_filePath}", _filePath);
-            }
-
-            var json = File.ReadAllText(_filePath);
-
-            // קריאה לפי שמות המאפיינים שבעברית (JsonPropertyName)
-            _cosmetics = JsonSerializer.Deserialize<List<Cosmetic>>(json)
-                         ?? new List<Cosmetic>();
-
-            newId = _cosmetics.Count == 0 ? 1 : _cosmetics.Max(c => c.Id) + 1;
+            this.repository = repository;
+              activeUserId = activeUser.ActiveUser?.Id
+                ?? throw new System.InvalidOperationException("Active user is required");
         }
 
         public List<Cosmetic> GetAll()
-        {
-           return _cosmetics;
-        }
+            => repository
+                .GetAll()
+                .Where(p => p.UserId == activeUserId)
+                .ToList();
 
         public Cosmetic? Get(int id)
         {
-            return _cosmetics.FirstOrDefault(c => c.Id == id);
+            var cosmetic = repository.Get(id);
+            return cosmetic?.UserId == activeUserId ? cosmetic : null;
         }
 
         public void Add(Cosmetic cosmetic)
         {
-            cosmetic.Id = newId++;
-            _cosmetics.Add(cosmetic);
-            SaveToFile();
+            cosmetic.UserId = activeUserId;
+            repository.Add(cosmetic);
         }
 
         public void Delete(int id)
         {
             var cosmetic = Get(id);
-            if (cosmetic != null)
-            {
-                _cosmetics.Remove(cosmetic);
-                SaveToFile();
-            }
+            if (cosmetic is null)
+                return;
+
+            if (cosmetic.UserId != activeUserId)
+                return;
+
+            repository.Delete(id);
         }
 
-        public void Update(int id, Cosmetic cosmetic)
+        public void Update(Cosmetic cosmetic)
         {
-            var existingCosmetic = Get(id);
-            if (existingCosmetic != null)
-            {
-                existingCosmetic.Name = cosmetic.Name;
-                existingCosmetic.Price = cosmetic.Price;
-                SaveToFile();
-            }
+            if (cosmetic.UserId != activeUserId)
+                return;
+
+            var existing = repository.Get(cosmetic.Id);
+            if (existing?.UserId != activeUserId)
+                return;
+
+            repository.Update(cosmetic);
         }
 
-        public int Count => _cosmetics.Count;
-
-        // שומר את הרשימה חזרה לקובץ ה-JSON אחרי כל שינוי
-        private void SaveToFile()
-        {
-            var json = JsonSerializer.Serialize(_cosmetics, new JsonSerializerOptions
-            {
-                WriteIndented = true
-            });
-
-            File.WriteAllText(_filePath, json);
-        }
+        public int Count => GetAll().Count;
+        
+       
     }
+    public static partial class CosmeticExtensions
+        {
+            public static IServiceCollection addCosmetic(this IServiceCollection services)
+            {
+                services.AddSingleton<ICosmeticRepository, CosmeticRepository>();
+                services.AddScoped<ICosmeticService, CosmeticService>();
+                return services;
+            }
+        }
+    
 }

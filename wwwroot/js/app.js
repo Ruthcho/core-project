@@ -43,10 +43,21 @@ function escapeHtml(value) {
 
 // עטיפה לכל קריאת רשת – מטפלת בשגיאות, בפורמט התשובה ובתשובות ריקות (204)
 async function api(path, options = {}) {
+  const token = localStorage.getItem('token');
   const res = await fetch(API + path, {
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     ...options,
   });
+
+  if (res.status === 401) {
+    localStorage.removeItem('token');
+    window.location.href = '/login.html';
+    throw new Error('יש להתחבר מחדש.');
+  }
 
   if (res.status === 204) return null;
 
@@ -172,5 +183,13 @@ els.searchForm.addEventListener('submit', async e => {
       : 'החיפוש נכשל: ' + err.message;
   }
 });
+
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', () => {
+    localStorage.removeItem('token');
+    window.location.href = '/login.html';
+  });
+}
 
 loadProducts();

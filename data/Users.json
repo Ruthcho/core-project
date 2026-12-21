@@ -1,0 +1,17 @@
+[
+    {
+        "UserId": 1,
+        "name": "John Doe",
+        "password": "password123"
+    },
+    {
+        "UserId": 2,
+        "name": "Jane Smith",
+        "password": "securepass456"
+    },
+    {
+        "UserId": 3,
+        "name": "Alice Johnson",
+        "password": "alice789"
+    }
+]

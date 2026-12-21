@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using dotnet.Interfaces;
 using dotnet.Models;
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace dotnet.Controllers;
 
 [ApiController]
 [Route("קוסמטיקה")]
+[Authorize]
+
 public class CosmeticsController : ControllerBase
 {
       private readonly ICosmeticService _cosmeticService;
@@ -59,7 +63,7 @@ public class CosmeticsController : ControllerBase
             return BadRequest(new { message = "יש לספק שם מוצר ומחיר חיובי." });
         }
 
-        _cosmeticService.Update(id, cosmetic);
+        _cosmeticService.Update( cosmetic);
         return NoContent();
     }
 
