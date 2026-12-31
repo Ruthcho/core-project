@@ -24,7 +24,7 @@
   --radius-sm: 11px;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
   :root {
     --bg: #0d0e1a;
     --text: #eef0ff;
