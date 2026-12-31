@@ -1,0 +1,59 @@
+# תהליך CD – פרסום האתר הסטטי (wwwroot) ל-GitHub Pages
+# רץ בכל push לענף main ומפרסם את תוכן תיקיית wwwroot.
+# יש להגדיר בהגדרות המאגר: Settings → Pages → Source: GitHub Actions
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+# הרשאות נדרשות לפרסום ב-Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# מונע פרסומים מקבילים; משאיר רק את הפרסום האחרון בתור
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # תיקיית התוכן הסטטי שמופרסם ל-Pages
+          path: ./wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
